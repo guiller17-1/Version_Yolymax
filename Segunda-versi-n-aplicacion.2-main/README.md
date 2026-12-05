@@ -1,3 +1,4 @@
+[README.md](https://github.com/user-attachments/files/35919783/README.md)
 # YOLYMAX V1 — Cloudflare Workers
 
 Versión inicial conectada a servidor, basada en el HTML V3 aprobado. Incluye catálogo, fotografías de cinco promociones, pedidos por WhatsApp, inventario privado, carga XLSX/CSV, compras, ventas, dashboard y comprobantes internos. No emite documentos SUNAT ni procesa pagos en línea. No requiere cuentas de clientes.
@@ -47,3 +48,7 @@ El flujo administrativo de esta versión sincroniza un snapshot privado con revi
 ## Pruebas locales
 
 `npm test` ejecuta un adaptador SQLite en memoria sobre el Worker y las migraciones (Node 22+). Verifica login, autorización, privacidad, compra, venta por pedido, reserva, concurrencia mediante revisión y validación de precio. No sustituye la prueba en el Cloudflare real. Para probar con Wrangler, configurar ID en `wrangler.jsonc`, crear `.dev.vars` desde el ejemplo, `npm install`, `npm run db:local`, `npm run dev`. Si el navegador local no acepta cookie Secure, probar en el entorno HTTPS desplegado. No se ha desplegado en tu cuenta.
+
+## Actualización 1.3.1 — Excel sincronizado
+
+El botón **Descargar Excel actualizado (.xlsx)** consulta `/api/admin/products.xlsx`, protegido por la sesión administrativa, y genera el archivo con los productos actuales de D1. Incluye ocultos y agotados, con SKU, stock disponible, precios y costo. No exporta fotografías, pero la importación conserva las fotos de SKU existentes. Se mantiene la estructura de 12 columnas compatible con el importador. Las cantidades importadas reemplazan las existencias; usar una descarga reciente y revisar la vista previa. No requiere migraciones ni cambios de recursos D1/R2. El archivo estático de ejemplo se conserva únicamente como referencia y ya no se utiliza desde el panel.
