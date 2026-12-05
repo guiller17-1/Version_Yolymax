@@ -1,3 +1,4 @@
+import {productsWorkbook} from './product-excel.js';
 import {customerRoute,currentCustomer} from './customer.js';
 import {authRoute,currentUser} from './auth.js';
 const json=(obj,status=200,headers={})=>Response.json(obj,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
@@ -55,7 +56,7 @@ async function route(req,env){const url=new URL(req.url),path=url.pathname,m=req
 if(path==='/api/catalog'&&m==='GET')return json(await catalog(env));if(path==='/api/reviews'&&m==='GET'||path.startsWith('/api/reviews/')&&m==='GET')return json({reviews:[]});
 if(path==='/api/login'||path==='/api/logout'||path.startsWith('/api/auth/')){const result=await authRoute(req,env,path,{json,readBody,limit});if(result)return result;fail('Ruta no disponible.',404)}
 if(path.startsWith('/api/customer/')||path.startsWith('/api/account/')||path==='/api/admin/customers')return customerRoute(req,env,path,{json,readBody,limit,currentUser});
-if(path.startsWith('/api/admin/')){if(!await currentUser(req,env))fail('Inicia sesión como administrador.',401);if(path==='/api/admin/state'&&m==='GET')return json(await getState(env));if(path==='/api/admin/state'&&m==='PUT')return json(await saveState(env,await readBody(req,5_000_000)));fail('Ruta no disponible.',404)}
+if(path.startsWith('/api/admin/')){if(!await currentUser(req,env))fail('Inicia sesión como administrador.',401);if(path==='/api/admin/products.xlsx'&&m==='GET'){const rs=await env.DB.prepare('SELECT data FROM products ORDER BY rowid DESC').all();const file=productsWorkbook(rs.results.map(r=>JSON.parse(r.data)));return new Response(file,{headers:{'Content-Type':file.type,'Content-Disposition':'attachment; filename="YOLYMAX_PLANTILLA_PRODUCTOS.xlsx"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}})}if(path==='/api/admin/state'&&m==='GET')return json(await getState(env));if(path==='/api/admin/state'&&m==='PUT')return json(await saveState(env,await readBody(req,5_000_000)));fail('Ruta no disponible.',404)}
 if(path==='/api/ops/quote'&&m==='POST'){await limit(req,env,'quote',120,600);const b=await readBody(req,20000);const ps=await env.DB.prepare('SELECT data FROM products WHERE published=1').all();return json(quote(b,ps.results.map(r=>JSON.parse(r.data))))}
 if(path==='/api/ops/orders'&&m==='POST')return json(await placeOrder(req,env,await readBody(req,30000)),201);
 if(path.startsWith('/api/'))fail('Ruta no disponible.',404);
